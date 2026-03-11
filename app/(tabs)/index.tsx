@@ -1,23 +1,71 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
+
+import type { Note } from '@/app/types/note';
 import { RootState } from '../redux/store';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { notes } = useSelector((state: RootState) => state.notes);
-  console.log(notes);
-  
+
+  const sortedNotes = [...notes].sort((a, b) => b.updatedAt - a.updatedAt);
+
+  const renderNoteCard = ({ item }: { item: Note }) => {
+    const preview =
+      item.note.length > 120 ? `${item.note.slice(0, 120)}…` : item.note;
+
+    return (
+      <Pressable
+        style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+        onPress={() =>
+          router.push({ pathname: '/edit-note', params: { id: item.id } })
+        }
+      >
+        <View style={styles.cardHeaderRow}>
+          <Text style={styles.cardText} numberOfLines={3}>
+            {preview}
+          </Text>
+          {item.isFavourite && <Text style={styles.cardFavourite}>★</Text>}
+        </View>
+        <Text style={styles.cardMeta}>
+          {new Date(item.updatedAt).toLocaleString()}
+        </Text>
+      </Pressable>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Home</Text>
-      <Pressable
-        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        onPress={() => router.push('/edit-note')}
-      >
-        <Text style={styles.buttonText}>New note</Text>
-      </Pressable>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Home</Text>
+        <Pressable
+          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          onPress={() => router.push('/edit-note')}
+        >
+          <Text style={styles.buttonText}>New note</Text>
+        </Pressable>
+      </View>
+
+      <FlatList
+        data={sortedNotes}
+        keyExtractor={(item) => item.id}
+        renderItem={renderNoteCard}
+        contentContainerStyle={
+          sortedNotes.length === 0
+            ? styles.listEmptyContainer
+            : styles.listContent
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyTitle}>No notes yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Tap &quot;New note&quot; to create your first one.
+            </Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -25,26 +73,87 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  headerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
   },
   title: {
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 24,
   },
   button: {
     backgroundColor: '#007AFF',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     borderRadius: 8,
   },
   buttonPressed: {
-    opacity: 0.8,
+    opacity: 0.85,
   },
   buttonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  listContent: {
+    paddingBottom: 24,
+  },
+  listEmptyContainer: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  cardPressed: {
+    opacity: 0.9,
+  },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  cardText: {
+    flex: 1,
+    fontSize: 16,
+  },
+  cardFavourite: {
+    marginLeft: 8,
+    fontSize: 16,
+    color: '#FFCC00',
+  },
+  cardMeta: {
+    marginTop: 8,
+    fontSize: 12,
+    color: '#888',
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 48,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
   },
 });
