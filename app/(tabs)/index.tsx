@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
+
 import type { Note } from '@/app/types/note';
+import MaterialIcons from '@expo/vector-icons/build/MaterialIcons';
 import { RootState } from '../redux/store';
 
 export default function HomeScreen() {
@@ -37,17 +39,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title}>Home</Text>
-        <Pressable
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-          onPress={() => router.push('/edit-note')}
-        >
-          <Text style={styles.buttonText}>New note</Text>
-        </Pressable>
-      </View>
-
+    <SafeAreaView style={styles.container} edges={['bottom', 'top']}>
       <FlatList
         data={sortedNotes}
         keyExtractor={(item) => item.id}
@@ -66,6 +58,10 @@ export default function HomeScreen() {
           </View>
         }
       />
+
+      <TouchableOpacity style={styles.addButton} onPress={() => router.push('/edit-note')}>
+        <MaterialIcons name="add" size={32} color="black" />
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -74,7 +70,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: 16,
   },
   headerRow: {
     flexDirection: 'row',
@@ -155,5 +150,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     textAlign: 'center',
+  },
+  addButton: {
+    position: 'absolute',
+    bottom: 40,
+    right: 30,
+    backgroundColor: '#fff',
+    padding: 10,
+    borderRadius: 50,
   },
 });

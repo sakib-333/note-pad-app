@@ -1,17 +1,18 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useNavigation } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
-  Text,
   TextInput,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAppDispatch, useAppSelector } from '@/app/redux/hooks';
 import { addNote, updateNote } from '@/app/redux/features/notes/notesSlice';
+import { useAppDispatch, useAppSelector } from '@/app/redux/hooks';
 
 export default function EditNoteScreen() {
   const router = useRouter();
@@ -33,6 +34,18 @@ export default function EditNoteScreen() {
     router.back();
   }, [id, existingNote, noteText, dispatch, router]);
 
+  const navigation = useNavigation();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity onPress={handleSave} style={{ marginRight: 16 }}>
+          <MaterialIcons name="save" size={24} color="#007AFF" />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, handleSave]);
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <KeyboardAvoidingView
@@ -41,19 +54,13 @@ export default function EditNoteScreen() {
       >
         <TextInput
           style={styles.input}
-          placeholder="Note (title / details)"
+          placeholder="Write your note here..."
           placeholderTextColor="#888"
           value={noteText}
           onChangeText={setNoteText}
           multiline
           textAlignVertical="top"
         />
-        <Pressable
-          style={({ pressed }) => [styles.saveButton, pressed && styles.savePressed]}
-          onPress={handleSave}
-        >
-          <Text style={styles.saveButtonText}>Save</Text>
-        </Pressable>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -70,10 +77,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: 8,
-    padding: 12,
+    padding: 4,
     fontSize: 16,
     minHeight: 120,
     marginBottom: 16,
