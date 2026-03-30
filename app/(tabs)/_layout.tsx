@@ -1,31 +1,38 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+// app/(tabs)/_layout.tsx
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { Drawer } from 'expo-router/drawer';
+import React from 'react';
 import { TouchableOpacity } from 'react-native';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
-
+function MenuButton() {
+  const navigation = useNavigation();
 
   return (
-    <Tabs
+    <TouchableOpacity
+      onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
+      style={{ marginLeft: 12 }}
+    >
+      <MaterialIcons name="menu" size={32} color="black" />
+    </TouchableOpacity>
+  );
+}
+
+export default function TabLayout() {
+  return (
+    <Drawer
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: true,
-        tabBarButton: HapticTab,
-        tabBarStyle: {display: 'none'}
-      }}>
-        <Tabs.Screen name="index" options={{ title: 'Notes', headerLeft: () => (
-          <TouchableOpacity>
-            <MaterialIcons name="menu" size={32} color="black" />
-          </TouchableOpacity>
-        )
-      }}/>
-    </Tabs>
+        drawerPosition: 'left',
+      }}
+    >
+      <Drawer.Screen
+        name="index"
+        options={{
+          title: 'Notes',
+          headerLeft: () => <MenuButton />,
+        }}
+      />
+    </Drawer>
   );
 }
