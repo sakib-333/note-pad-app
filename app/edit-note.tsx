@@ -28,16 +28,49 @@ export default function EditNoteScreen() {
   );
 
   const [noteText, setNoteText] = useState(existingNote?.note ?? '');
+  const [past, setPast] = useState<string[]>([]);
+  const [future, setFuture] = useState<string[]>([]);
+
+  const canUndo = past.length > 0;
+  const canRedo = future.length > 0;
+  const canSave = noteText.trim() !== '';
+
+  const handleTextChange = useCallback(
+    (text: string) => {
+      setPast((prev) => (text === noteText ? prev : [...prev, noteText]));
+      setFuture([]);
+      setNoteText(text);
+    },
+    [noteText]
+  );
+
+  const handleUndo = useCallback(() => {
+    if (!canUndo) return;
+
+    const previous = past[past.length - 1];
+    setPast(past.slice(0, -1));
+    setFuture([noteText, ...future]);
+    setNoteText(previous);
+  }, [canUndo, past, future, noteText]);
+
+  const handleRedo = useCallback(() => {
+    if (!canRedo) return;
+
+    const next = future[0];
+    setFuture(future.slice(1));
+    setPast([...past, noteText]);
+    setNoteText(next);
+  }, [canRedo, past, future, noteText]);
 
   const handleSave = useCallback(() => {
     const trimmed = noteText.trim();
+
     if (id && existingNote) {
       dispatch(updateNote({ id, note: trimmed }));
     } else {
-      dispatch(
-        addNote({ note: trimmed, isFavourite: false, categoryId: null })
-      );
+      dispatch(addNote({ note: trimmed, isFavourite: false, categoryId: null }));
     }
+
     router.back();
   }, [id, existingNote, noteText, dispatch, router]);
 
@@ -46,42 +79,53 @@ export default function EditNoteScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <View style={{flexDirection: 'row'}}>
-          {/* Undo */}
+        <View style={styles.headerActions}>
           <TouchableOpacity
-            disabled={noteText.trim() === ''}
-            style={{ marginRight: 16 }}
+            disabled={!canUndo}
+            onPress={handleUndo}
+            style={styles.headerButton}
           >
-            <MaterialIcons name="undo" size={24} />
-          </TouchableOpacity>
-
-          {/* Redo */}
-          <TouchableOpacity
-            disabled={noteText.trim() === ''}
-            style={{ marginRight: 16 }}
-          >
-            <MaterialIcons name="redo" size={24} />
+            <MaterialIcons
+              name="undo"
+              size={24}
+              color={canUndo ? '#007AFF' : '#C7C7CC'}
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
-            disabled={noteText.trim() === ''}
+            disabled={!canRedo}
+            onPress={handleRedo}
+            style={styles.headerButton}
+          >
+            <MaterialIcons
+              name="redo"
+              size={24}
+              color={canRedo ? '#007AFF' : '#C7C7CC'}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            disabled={!canSave}
             onPress={handleSave}
-            style={{ marginRight: 16 }}
+            style={styles.headerButton}
           >
-            <MaterialIcons name="save" size={24} />
+            <MaterialIcons
+              name="save"
+              size={24}
+              color={canSave ? '#007AFF' : '#C7C7CC'}
+            />
           </TouchableOpacity>
         </View>
       ),
     });
-  }, [navigation, handleSave, noteText]);
+  }, [navigation, handleUndo, handleRedo, handleSave, canUndo, canRedo, canSave]);
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={{ flex: 1 }}
+        style={styles.keyboardView}
       >
-        {/* Dismiss keyboard when tapping outside */}
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <ScrollView
             contentContainerStyle={styles.scrollContainer}
@@ -93,7 +137,7 @@ export default function EditNoteScreen() {
               placeholder="Write your note here..."
               placeholderTextColor="#888"
               value={noteText}
-              onChangeText={setNoteText}
+              onChangeText={handleTextChange}
               multiline
               scrollEnabled
               textAlignVertical="top"
@@ -110,16 +154,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+  keyboardView: {
+    flex: 1,
+  },
   scrollContainer: {
     flexGrow: 1,
     padding: 16,
   },
   input: {
-    minHeight: 300, // important for scrolling behavior
+    minHeight: 300,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
     textAlignVertical: 'top',
     paddingBottom: 64,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  headerButton: {
+    marginLeft: 16,
   },
 });
