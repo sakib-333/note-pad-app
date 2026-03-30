@@ -30,6 +30,7 @@ export default function EditNoteScreen() {
   const [noteText, setNoteText] = useState(existingNote?.note ?? '');
   const [past, setPast] = useState<string[]>([]);
   const [future, setFuture] = useState<string[]>([]);
+  const [isEditing, setIsEditing] = useState(!existingNote);
 
   const canUndo = past.length > 0;
   const canRedo = future.length > 0;
@@ -37,6 +38,7 @@ export default function EditNoteScreen() {
 
   const handleTextChange = useCallback(
     (text: string) => {
+      setIsEditing(true);
       setPast((prev) => (text === noteText ? prev : [...prev, noteText]));
       setFuture([]);
       setNoteText(text);
@@ -78,47 +80,52 @@ export default function EditNoteScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerRight: () => (
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            disabled={!canUndo}
-            onPress={handleUndo}
-            style={styles.headerButton}
-          >
-            <MaterialIcons
-              name="undo"
-              size={24}
-              color={canUndo ? '#007AFF' : '#C7C7CC'}
-            />
-          </TouchableOpacity>
+      title: isEditing ? 'Edit note' : 'Note',
+      headerRight: () => {
+        if (!isEditing) return null;
 
-          <TouchableOpacity
-            disabled={!canRedo}
-            onPress={handleRedo}
-            style={styles.headerButton}
-          >
-            <MaterialIcons
-              name="redo"
-              size={24}
-              color={canRedo ? '#007AFF' : '#C7C7CC'}
-            />
-          </TouchableOpacity>
+        return (
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              disabled={!canUndo}
+              onPress={handleUndo}
+              style={styles.headerButton}
+            >
+              <MaterialIcons
+                name="undo"
+                size={24}
+                color={canUndo ? '#000' : '#C7C7CC'}
+              />
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            disabled={!canSave}
-            onPress={handleSave}
-            style={styles.headerButton}
-          >
-            <MaterialIcons
-              name="save"
-              size={24}
-              color={canSave ? '#007AFF' : '#C7C7CC'}
-            />
-          </TouchableOpacity>
-        </View>
-      ),
+            <TouchableOpacity
+              disabled={!canRedo}
+              onPress={handleRedo}
+              style={styles.headerButton}
+            >
+              <MaterialIcons
+                name="redo"
+                size={24}
+                color={canRedo ? '#000' : '#C7C7CC'}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              disabled={!canSave}
+              onPress={handleSave}
+              style={styles.headerButton}
+            >
+              <MaterialIcons
+                name="save"
+                size={24}
+                color={canSave ? '#000' : '#C7C7CC'}
+              />
+            </TouchableOpacity>
+          </View>
+        );
+      },
     });
-  }, [navigation, handleUndo, handleRedo, handleSave, canUndo, canRedo, canSave]);
+  }, [navigation, isEditing, handleUndo, handleRedo, handleSave, canUndo, canRedo, canSave]);
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
@@ -138,6 +145,7 @@ export default function EditNoteScreen() {
               placeholderTextColor="#888"
               value={noteText}
               onChangeText={handleTextChange}
+              onFocus={() => setIsEditing(true)}
               multiline
               scrollEnabled
               textAlignVertical="top"
