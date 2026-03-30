@@ -39,7 +39,7 @@ export default function EditNoteScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <TouchableOpacity onPress={handleSave} style={{ marginRight: 16 }}>
+        <TouchableOpacity disabled={noteText.trim() === ''} onPress={handleSave} style={{ marginRight: 16 }}>
           <MaterialIcons name="save" size={24} color="#007AFF" />
         </TouchableOpacity>
       ),

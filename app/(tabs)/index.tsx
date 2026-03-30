@@ -26,7 +26,7 @@ export default function HomeScreen() {
         }
       >
         <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardText} numberOfLines={3}>
+          <Text style={styles.cardText} numberOfLines={1}>
             {preview}
           </Text>
           {item.isFavourite && <Text style={styles.cardFavourite}>★</Text>}
@@ -43,6 +43,7 @@ export default function HomeScreen() {
       <FlatList
         data={sortedNotes}
         keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
         renderItem={renderNoteCard}
         contentContainerStyle={
           sortedNotes.length === 0
@@ -70,6 +71,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
+    paddingTop: 0,
   },
   headerRow: {
     flexDirection: 'row',
@@ -158,5 +160,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     padding: 10,
     borderRadius: 50,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
   },
 });
