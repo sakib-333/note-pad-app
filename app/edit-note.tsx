@@ -1,13 +1,15 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  Alert,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
@@ -15,13 +17,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { addNote, updateNote } from '@/app/redux/features/notes/notesSlice';
+import {
+  addNote,
+  deleteNote,
+  updateNote,
+} from '@/app/redux/features/notes/notesSlice';
 import { useAppDispatch, useAppSelector } from '@/app/redux/hooks';
 
 export default function EditNoteScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const dispatch = useAppDispatch();
+  const inputRef = useRef<TextInput>(null);
 
   const existingNote = useAppSelector((state) =>
     id ? state.notes.notes.find((n) => n.id === id) : undefined
@@ -31,10 +38,17 @@ export default function EditNoteScreen() {
   const [past, setPast] = useState<string[]>([]);
   const [future, setFuture] = useState<string[]>([]);
   const [isEditing, setIsEditing] = useState(!existingNote);
+  const [isFavourite, setIsFavourite] = useState(existingNote?.isFavourite ?? false);
 
   const canUndo = past.length > 0;
   const canRedo = future.length > 0;
   const canSave = noteText.trim() !== '';
+
+  useEffect(() => {
+    if (isEditing) {
+      inputRef.current?.focus();
+    }
+  }, [isEditing]);
 
   const handleTextChange = useCallback(
     (text: string) => {
@@ -68,13 +82,58 @@ export default function EditNoteScreen() {
     const trimmed = noteText.trim();
 
     if (id && existingNote) {
-      dispatch(updateNote({ id, note: trimmed }));
+      dispatch(
+        updateNote({
+          id,
+          note: trimmed,
+          isFavourite,
+        })
+      );
     } else {
-      dispatch(addNote({ note: trimmed, isFavourite: false, categoryId: null }));
+      dispatch(
+        addNote({
+          note: trimmed,
+          isFavourite,
+          categoryId: null,
+        })
+      );
     }
 
     router.back();
-  }, [id, existingNote, noteText, dispatch, router]);
+  }, [id, existingNote, noteText, isFavourite, dispatch, router]);
+
+  const handleToggleFavourite = useCallback(() => {
+    if (!id) return;
+
+    const nextValue = !isFavourite;
+    setIsFavourite(nextValue);
+
+    dispatch(
+      updateNote({
+        id,
+        isFavourite: nextValue,
+      })
+    );
+  }, [id, isFavourite, dispatch]);
+
+  const handleDelete = useCallback(() => {
+    if (!id) return;
+
+    Alert.alert('Delete note?', 'This note will be permanently deleted.', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          dispatch(deleteNote(id));
+          router.back();
+        },
+      },
+    ]);
+  }, [id, dispatch, router]);
 
   const navigation = useNavigation();
 
@@ -134,23 +193,61 @@ export default function EditNoteScreen() {
         style={styles.keyboardView}
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <ScrollView
-            contentContainerStyle={styles.scrollContainer}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="interactive"
-          >
-            <TextInput
-              style={styles.input}
-              placeholder="Write your note here..."
-              placeholderTextColor="#888"
-              value={noteText}
-              onChangeText={handleTextChange}
-              onFocus={() => setIsEditing(true)}
-              multiline
-              scrollEnabled
-              textAlignVertical="top"
-            />
-          </ScrollView>
+          <View style={styles.screenBody}>
+            <ScrollView
+              contentContainerStyle={[
+                styles.scrollContainer,
+                !isEditing && styles.scrollContainerWithBottomBar,
+              ]}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="interactive"
+              // onTouchStart={() => {
+              //   if (!isEditing) {
+              //     setIsEditing(true);
+              //   }
+              // }}
+            >
+              <TextInput
+                ref={inputRef}
+                style={styles.input}
+                placeholder="Write your note here..."
+                placeholderTextColor="#888"
+                value={noteText}
+                onChangeText={handleTextChange}
+                onFocus={() => setIsEditing(true)}
+                editable={isEditing}
+                multiline
+                scrollEnabled
+                textAlignVertical="top"
+              />
+            </ScrollView>
+
+            {!isEditing && (
+              <View style={styles.bottomBar}>
+                <TouchableOpacity
+                  style={styles.bottomButton}
+                  onPress={handleToggleFavourite}
+                >
+                  <MaterialIcons
+                    name={isFavourite ? 'star' : 'star-border'}
+                    size={22}
+                    color={'#000'}
+                  />
+                  <Text style={styles.bottomButtonText}>Favourite</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.bottomButton}
+                  onPress={handleDelete}
+                >
+                  <MaterialIcons name="delete" size={22} color="#dc2626" />
+                  <Text style={[styles.bottomButtonText, styles.deleteText]}>
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -165,9 +262,16 @@ const styles = StyleSheet.create({
   keyboardView: {
     flex: 1,
   },
+  screenBody: {
+    flex: 1,
+  },
   scrollContainer: {
     flexGrow: 1,
     padding: 16,
+    paddingBottom: 24,
+  },
+  scrollContainerWithBottomBar: {
+    paddingBottom: 110,
   },
   input: {
     minHeight: 300,
@@ -176,6 +280,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlignVertical: 'top',
     paddingBottom: 64,
+    // backgroundColor: '#f9fafb',
+    color: '#111827',
   },
   headerActions: {
     flexDirection: 'row',
@@ -184,5 +290,28 @@ const styles = StyleSheet.create({
   },
   headerButton: {
     marginLeft: 16,
+  },
+  bottomBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+  bottomButton: {
+    alignItems: 'center',
+  },
+  bottomButtonText: {
+    fontSize: 8,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  deleteText: {
+    color: '#dc2626',
   },
 });
