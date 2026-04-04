@@ -201,11 +201,6 @@ export default function EditNoteScreen() {
               ]}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="interactive"
-              // onTouchStart={() => {
-              //   if (!isEditing) {
-              //     setIsEditing(true);
-              //   }
-              // }}
             >
               <TextInput
                 ref={inputRef}
@@ -215,7 +210,6 @@ export default function EditNoteScreen() {
                 value={noteText}
                 onChangeText={handleTextChange}
                 onFocus={() => setIsEditing(true)}
-                editable={isEditing}
                 multiline
                 scrollEnabled
                 textAlignVertical="top"
