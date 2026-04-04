@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
@@ -11,8 +12,12 @@ import { RootState } from '../redux/store';
 export default function HomeScreen() {
   const router = useRouter();
   const { notes } = useSelector((state: RootState) => state.notes);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const sortedNotes = [...notes].sort((a, b) => b.updatedAt - a.updatedAt);
+  const filteredNotes = sortedNotes.filter((note) =>
+    note.note.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const renderNoteCard = ({ item }: { item: Note }) => {
     const preview =
@@ -40,8 +45,15 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom', 'top']}>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search notes..."
+        placeholderTextColor="#999"
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+      />
       <FlatList
-        data={sortedNotes}
+        data={filteredNotes}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         renderItem={renderNoteCard}
@@ -72,6 +84,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
     paddingTop: 0,
+  },
+  searchInput: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#ddd',
   },
   headerRow: {
     flexDirection: 'row',
