@@ -5,3 +5,8 @@ export interface Note {
   updatedAt: number;
   categoryId: string | null;
 }
+
+export interface Category {
+  id: string;
+  name: string;
+}

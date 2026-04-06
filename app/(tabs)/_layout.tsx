@@ -1,6 +1,6 @@
 // app/(tabs)/_layout.tsx
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { DrawerContentScrollView, DrawerItemList, type DrawerContentComponentProps } from '@react-navigation/drawer';
+import { DrawerContentScrollView, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Drawer } from 'expo-router/drawer';
 import React from 'react';
@@ -101,7 +101,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 
       <View style={styles.divider} />
 
-      <DrawerItemList {...props} />
+      {/* <DrawerItemList {...props} /> */}
     </DrawerContentScrollView>
   );
 }
