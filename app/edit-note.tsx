@@ -225,9 +225,9 @@ export default function EditNoteScreen() {
                   <MaterialIcons
                     name={isFavourite ? 'star' : 'star-border'}
                     size={22}
-                    color={'#000'}
+                    color={isFavourite ? '#FFD700' : '#000'}
                   />
-                  <Text style={styles.bottomButtonText}>Favourite</Text>
+                  <Text style={styles.bottomButtonText}>{isFavourite ? 'Unfavourite' : 'Favourite'}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
