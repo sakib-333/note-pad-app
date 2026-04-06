@@ -1,5 +1,6 @@
 // app/(tabs)/_layout.tsx
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { DrawerContentScrollView, DrawerItemList, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Drawer } from 'expo-router/drawer';
 import React from 'react';
@@ -65,18 +66,73 @@ function HeaderRightMenu() {
   );
 }
 
+function CustomDrawerContent(props: DrawerContentComponentProps) {
+  const notes = useSelector((state: RootState) => state.notes.notes);
+  const totalNotes = notes.length;
+  const favoriteNotes = notes.filter((n) => n.isFavourite).length;
+
+  return (
+    <DrawerContentScrollView {...props}>
+      <View style={styles.drawerHeader}>
+        <Text style={styles.drawerTitle}>Note</Text>
+      </View>
+
+      <View style={styles.drawerInfoContainer}>
+        <View style={styles.drawerInfoItem}>
+          <View style={styles.infoLeft}>
+            <MaterialIcons name="description" size={22} color="#555" />
+            <Text style={styles.drawerInfoText}>All Notes</Text>
+          </View>
+          <View style={styles.countBadge}>
+            <Text style={styles.drawerInfoCount}>{totalNotes}</Text>
+          </View>
+        </View>
+
+        <View style={styles.drawerInfoItem}>
+          <View style={styles.infoLeft}>
+            <MaterialIcons name="star" size={22} color="#f1c40f" />
+            <Text style={styles.drawerInfoText}>Favourites</Text>
+          </View>
+          <View style={styles.countBadge}>
+            <Text style={styles.drawerInfoCount}>{favoriteNotes}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.divider} />
+
+      <DrawerItemList {...props} />
+    </DrawerContentScrollView>
+  );
+}
+
 export default function TabLayout() {
   return (
     <Drawer
+      drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
         headerShown: true,
         drawerPosition: 'left',
+        drawerStyle: {
+          width: 300,
+        },
+        drawerActiveBackgroundColor: '#f0f0f0',
+        drawerActiveTintColor: '#000',
+        drawerInactiveTintColor: '#555',
+        drawerLabelStyle: {
+          fontSize: 16,
+          fontWeight: '500',
+        },
       }}
     >
       <Drawer.Screen
         name="index"
         options={{
           title: 'All Notes',
+          drawerLabel: 'Home',
+          drawerIcon: ({ color, size }) => (
+            <MaterialIcons name="home" size={size} color={color} />
+          ),
           headerLeft: () => <MenuButton />,
           headerRight: () => <HeaderRightMenu />,
         }}
@@ -114,5 +170,56 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: 14,
     color: '#333',
+  },
+  drawerHeader: {
+    padding: 20,
+    backgroundColor: '#fff',
+    borderBottomWidth: 0,
+  },
+  drawerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  drawerInfoContainer: {
+    paddingHorizontal: 15,
+    paddingBottom: 10,
+  },
+  drawerInfoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    marginVertical: 4,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 10,
+  },
+  infoLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  drawerInfoText: {
+    marginLeft: 15,
+    fontSize: 16,
+    color: '#444',
+    fontWeight: '500',
+  },
+  countBadge: {
+    backgroundColor: '#eee',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  drawerInfoCount: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '600',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#eee',
+    marginVertical: 10,
+    marginHorizontal: 15,
   },
 });
