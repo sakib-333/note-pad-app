@@ -6,7 +6,13 @@ export interface CategoriesState {
 }
 
 const initialState: CategoriesState = {
-    categories: [],
+    categories: [
+        { id: '1', name: 'Work' },
+        { id: '2', name: 'Personal' },
+        { id: '3', name: 'Study' },
+        { id: '4', name: 'Reminders' },
+        { id: '5', name: 'Ideas' },
+    ],
 };
 
 export const categoriesSlice = createSlice({

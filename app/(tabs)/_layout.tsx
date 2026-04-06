@@ -9,6 +9,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toggleViewMode } from '../redux/features/notes/notesSlice';
 import { RootState } from '../redux/store';
 
+const colorPalate: Record<number, string> = {
+  0: '#f00',
+  1: '#0f0',
+  2: '#00f',
+  3: '#ff0',
+  4: '#f0f',
+}
+
 function MenuButton() {
   const navigation = useNavigation();
 
@@ -68,6 +76,7 @@ function HeaderRightMenu() {
 
 function CustomDrawerContent(props: DrawerContentComponentProps) {
   const notes = useSelector((state: RootState) => state.notes.notes);
+  const categories = useSelector((state: RootState) => state.categories.categories);
   const totalNotes = notes.length;
   const favoriteNotes = notes.filter((n) => n.isFavourite).length;
 
@@ -102,6 +111,26 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <View style={styles.divider} />
 
       {/* <DrawerItemList {...props} /> */}
+      <View style={styles.sectionContainer}>
+        <Text style={styles.sectionHeader}>CATEGORIES</Text>
+        <TouchableOpacity>
+          <Text style={styles.editButton}>EDIT</Text>
+        </TouchableOpacity>
+      </View>
+
+      {categories.map((category, index) => (
+        <TouchableOpacity key={category.id} style={styles.categoryItem}>
+          <View style={styles.infoLeft}>
+            <MaterialIcons name="category" size={22} color={colorPalate[index % 5]} />
+            <Text style={styles.categoryText}>{category.name}</Text>
+          </View>
+          <View style={styles.countBadge}>
+            <Text style={styles.drawerInfoCount}>
+              {notes.filter((n) => n.categoryId === category.id).length}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      ))}
     </DrawerContentScrollView>
   );
 }
@@ -175,15 +204,16 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#fff',
     borderBottomWidth: 0,
+    paddingLeft: 0
   },
   drawerTitle: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#333',
   },
   drawerInfoContainer: {
-    paddingHorizontal: 15,
-    paddingBottom: 10,
+    // paddingHorizontal: 15,
+    // paddingBottom: 10,
   },
   drawerInfoItem: {
     flexDirection: 'row',
@@ -192,8 +222,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 10,
     marginVertical: 4,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 10,
+    paddingLeft: 0
   },
   infoLeft: {
     flexDirection: 'row',
@@ -206,7 +235,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   countBadge: {
-    backgroundColor: '#eee',
+    // backgroundColor: '#eee',
     paddingHorizontal: 10,
     paddingVertical: 2,
     borderRadius: 12,
@@ -220,6 +249,37 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: '#eee',
     marginVertical: 10,
-    marginHorizontal: 15,
+    // marginHorizontal: 15,
+  },
+  sectionContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingRight: 15,
+    marginTop: 10,
+  },
+  sectionHeader: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#888',
+    marginLeft: 15,
+  },
+  editButton: {
+    color: '#007AFF',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  categoryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+  },
+  categoryText: {
+    marginLeft: 15,
+    fontSize: 16,
+    color: '#444',
+    fontWeight: '500',
   },
 });
