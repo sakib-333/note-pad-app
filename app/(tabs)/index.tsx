@@ -11,7 +11,7 @@ import { RootState } from '../redux/store';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { notes } = useSelector((state: RootState) => state.notes);
+  const { notes, viewMode } = useSelector((state: RootState) => state.notes);
   const [searchQuery, setSearchQuery] = useState('');
 
   const sortedNotes = [...notes].sort((a, b) => b.updatedAt - a.updatedAt);
@@ -25,19 +25,23 @@ export default function HomeScreen() {
 
     return (
       <Pressable
-        style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+        style={({ pressed }) => [
+          styles.card,
+          viewMode === 'grid' && styles.cardGrid,
+          pressed && styles.cardPressed
+        ]}
         onPress={() =>
           router.push({ pathname: '/edit-note', params: { id: item.id } })
         }
       >
         <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardText} numberOfLines={1}>
+          <Text style={styles.cardText} numberOfLines={viewMode === 'grid' ? 3 : 1}>
             {preview}
           </Text>
           {item.isFavourite && <Text style={styles.cardFavourite}>★</Text>}
         </View>
-        <Text style={styles.cardMeta}>
-          {new Date(item.updatedAt).toLocaleString()}
+        <Text style={styles.cardMeta} numberOfLines={1}>
+          {new Date(item.updatedAt).toLocaleDateString()}
         </Text>
       </Pressable>
     );
@@ -53,10 +57,13 @@ export default function HomeScreen() {
         onChangeText={setSearchQuery}
       />
       <FlatList
+        key={viewMode}
         data={filteredNotes}
+        numColumns={viewMode === 'grid' ? 2 : 1}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         renderItem={renderNoteCard}
+        columnWrapperStyle={viewMode === 'grid' ? styles.columnWrapper : null}
         contentContainerStyle={
           sortedNotes.length === 0
             ? styles.listEmptyContainer
@@ -137,6 +144,14 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
+  },
+  cardGrid: {
+    flex: 1,
+    marginHorizontal: 4,
+    height: 120,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
   },
   cardPressed: {
     opacity: 0.9,

@@ -1,12 +1,14 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { Note } from '@/app/types/note';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export interface NotesState {
   notes: Note[];
+  viewMode: 'list' | 'grid';
 }
 
 const initialState: NotesState = {
   notes: [],
+  viewMode: 'list',
 };
 
 export const notesSlice = createSlice({
@@ -37,8 +39,11 @@ export const notesSlice = createSlice({
     setNotes: (state, action: PayloadAction<Note[]>) => {
       state.notes = action.payload;
     },
+    toggleViewMode: (state) => {
+      state.viewMode = state.viewMode === 'list' ? 'grid' : 'list';
+    },
   },
 });
 
-export const { addNote, updateNote, deleteNote, setNotes } = notesSlice.actions;
+export const { addNote, updateNote, deleteNote, setNotes, toggleViewMode } = notesSlice.actions;
 export default notesSlice.reducer;
