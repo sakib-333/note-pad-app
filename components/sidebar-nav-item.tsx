@@ -6,9 +6,10 @@ interface SidebarNavItemProps {
     icon: keyof typeof MaterialIcons.glyphMap;
     iconColor?: string;
     label: string;
-    count: number;
+    count?: number;
     onPress: () => void;
     showBorder?: boolean;
+    hideCount?: boolean;
 }
 
 const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
@@ -18,9 +19,10 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
     count,
     onPress,
     showBorder = false,
+    hideCount = false,
 }) => {
     return (
-        <View style={styles.drawerInfoItem}>
+        <TouchableOpacity onPress={onPress} style={styles.drawerInfoItem}>
             <View style={styles.infoLeft}>
                 <MaterialIcons name={icon} size={22} color={iconColor} />
                 <View
@@ -29,13 +31,15 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                         showBorder && styles.borderBottom,
                     ]}
                 >
-                    <TouchableOpacity onPress={onPress} style={styles.labelContainer}>
+                    <View style={styles.labelContainer}>
                         <Text style={styles.drawerInfoText}>{label}</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.drawerInfoCount}>{count}</Text>
+                    </View>
+                    {!hideCount && count !== undefined && (
+                        <Text style={styles.drawerInfoCount}>{count}</Text>
+                    )}
                 </View>
             </View>
-        </View>
+        </TouchableOpacity>
     );
 };
 

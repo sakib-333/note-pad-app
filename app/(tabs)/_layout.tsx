@@ -3,12 +3,15 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { DrawerContentScrollView, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Drawer } from 'expo-router/drawer';
-import React, { useMemo } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Dimensions, Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
+import AddNewCategoryModal from '../../components/add-new-category-modal';
 import SidebarNavItem from '../../components/sidebar-nav-item';
+import { addCategory } from '../redux/features/categories/categoriesSlice';
 import { toggleViewMode } from '../redux/features/notes/notesSlice';
 import { RootState } from '../redux/store';
+const { height } = Dimensions.get('window');
 
 const colorPalate: Record<number, string> = {
   0: '#f00',
@@ -76,6 +79,9 @@ function HeaderRightMenu() {
 }
 
 function CustomDrawerContent(props: DrawerContentComponentProps) {
+  const [isModalVisible, setModalVisible] = useState(false);
+  const dispatch = useDispatch();
+
   const notes = useSelector((state: RootState) => state.notes.notes);
   const categories = useSelector((state: RootState) => state.categories.categories);
 
@@ -134,6 +140,23 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
           showBorder={true}
         />
       ))}
+
+      {/* Create New Category */}
+      <SidebarNavItem
+        icon="add"
+        iconColor="#555"
+        label="New"
+        onPress={() => setModalVisible(true)}
+        hideCount
+      />
+
+
+      <AddNewCategoryModal
+        visible={isModalVisible}
+        onClose={() => setModalVisible(false)}
+        onAdd={(name) => dispatch(addCategory({ name }))}
+        existingCategories={categories.map(c => c.name)}
+      />
     </DrawerContentScrollView>
   );
 }
@@ -176,13 +199,14 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'transparent',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   menuContainer: {
-    marginTop: 50,
-    marginRight: 10,
+    position: 'absolute',
+    top: 50,
+    right: 10,
     backgroundColor: 'white',
     borderRadius: 8,
     padding: 4,
