@@ -3,9 +3,10 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { DrawerContentScrollView, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Drawer } from 'expo-router/drawer';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
+import SidebarNavItem from '../../components/sidebar-nav-item';
 import { toggleViewMode } from '../redux/features/notes/notesSlice';
 import { RootState } from '../redux/store';
 
@@ -13,7 +14,7 @@ const colorPalate: Record<number, string> = {
   0: '#f00',
   1: '#0f0',
   2: '#00f',
-  3: '#ff0',
+  3: '#0ff',
   4: '#f0f',
 }
 
@@ -77,8 +78,17 @@ function HeaderRightMenu() {
 function CustomDrawerContent(props: DrawerContentComponentProps) {
   const notes = useSelector((state: RootState) => state.notes.notes);
   const categories = useSelector((state: RootState) => state.categories.categories);
-  const totalNotes = notes.length;
-  const favoriteNotes = notes.filter((n) => n.isFavourite).length;
+
+  const totalNotes = useMemo(() => notes.length, [notes]);
+  const favoriteNotes = useMemo(() => notes.filter((n) => n.isFavourite).length, [notes]);
+
+  const categoriesWithCounts = useMemo(() => {
+    return categories.map((category, index) => ({
+      ...category,
+      count: notes.filter((n) => n.categoryId === category.id).length,
+      color: colorPalate[index % 5]
+    }));
+  }, [categories, notes]);
 
   return (
     <DrawerContentScrollView {...props}>
@@ -86,31 +96,26 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
         <Text style={styles.drawerTitle}>Note</Text>
       </View>
 
-      <View style={styles.drawerInfoContainer}>
-        <View style={styles.drawerInfoItem}>
-          <View style={styles.infoLeft}>
-            <MaterialIcons name="description" size={22} color="#555" />
-            <Text style={styles.drawerInfoText}>All Notes</Text>
-          </View>
-          <View style={styles.countBadge}>
-            <Text style={styles.drawerInfoCount}>{totalNotes}</Text>
-          </View>
-        </View>
+      <View>
+        <SidebarNavItem
+          icon="description"
+          label="All Notes"
+          count={totalNotes}
+          onPress={() => props.navigation.navigate('index')}
+          showBorder
+        />
 
-        <View style={styles.drawerInfoItem}>
-          <View style={styles.infoLeft}>
-            <MaterialIcons name="star" size={22} color="#f1c40f" />
-            <Text style={styles.drawerInfoText}>Favourites</Text>
-          </View>
-          <View style={styles.countBadge}>
-            <Text style={styles.drawerInfoCount}>{favoriteNotes}</Text>
-          </View>
-        </View>
+        <SidebarNavItem
+          icon="star"
+          label="Favourites"
+          count={favoriteNotes}
+          iconColor="#f1c40f"
+          onPress={() => { }}
+        />
       </View>
 
       <View style={styles.divider} />
 
-      {/* <DrawerItemList {...props} /> */}
       <View style={styles.sectionContainer}>
         <Text style={styles.sectionHeader}>CATEGORIES</Text>
         <TouchableOpacity>
@@ -118,18 +123,16 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
         </TouchableOpacity>
       </View>
 
-      {categories.map((category, index) => (
-        <TouchableOpacity key={category.id} style={styles.categoryItem}>
-          <View style={styles.infoLeft}>
-            <MaterialIcons name="category" size={22} color={colorPalate[index % 5]} />
-            <Text style={styles.categoryText}>{category.name}</Text>
-          </View>
-          <View style={styles.countBadge}>
-            <Text style={styles.drawerInfoCount}>
-              {notes.filter((n) => n.categoryId === category.id).length}
-            </Text>
-          </View>
-        </TouchableOpacity>
+      {categoriesWithCounts.map((category) => (
+        <SidebarNavItem
+          key={category.id}
+          icon="category"
+          iconColor={category.color}
+          label={category.name}
+          count={category.count}
+          onPress={() => { }}
+          showBorder={true}
+        />
       ))}
     </DrawerContentScrollView>
   );
@@ -211,31 +214,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
   },
-  drawerInfoContainer: {
-    // paddingHorizontal: 15,
-    // paddingBottom: 10,
-  },
-  drawerInfoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    marginVertical: 4,
-    paddingLeft: 0
-  },
-  infoLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  drawerInfoText: {
-    marginLeft: 15,
-    fontSize: 16,
-    color: '#444',
-    fontWeight: '500',
-  },
+
   countBadge: {
-    // backgroundColor: '#eee',
     paddingHorizontal: 10,
     paddingVertical: 2,
     borderRadius: 12,
@@ -249,7 +229,6 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: '#eee',
     marginVertical: 10,
-    // marginHorizontal: 15,
   },
   sectionContainer: {
     flexDirection: 'row',
@@ -259,27 +238,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   sectionHeader: {
-    fontSize: 12,
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#888',
-    marginLeft: 15,
   },
   editButton: {
     color: '#007AFF',
     fontWeight: 'bold',
-    fontSize: 12,
-  },
-  categoryItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 15,
-  },
-  categoryText: {
-    marginLeft: 15,
     fontSize: 16,
-    color: '#444',
-    fontWeight: '500',
   },
+
 });
