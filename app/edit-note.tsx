@@ -4,8 +4,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Alert,
+  FlatList,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -39,6 +41,13 @@ export default function EditNoteScreen() {
   const [future, setFuture] = useState<string[]>([]);
   const [isEditing, setIsEditing] = useState(!existingNote);
   const [isFavourite, setIsFavourite] = useState(existingNote?.isFavourite ?? false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    existingNote?.categoryId ?? null
+  );
+  const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
+
+  const categories = useAppSelector((state) => state.categories.categories);
+  const selectedCategory = categories.find((c) => c.id === selectedCategoryId);
 
   const canUndo = past.length > 0;
   const canRedo = future.length > 0;
@@ -87,6 +96,7 @@ export default function EditNoteScreen() {
           id,
           note: trimmed,
           isFavourite,
+          categoryId: selectedCategoryId,
         })
       );
     } else {
@@ -94,13 +104,13 @@ export default function EditNoteScreen() {
         addNote({
           note: trimmed,
           isFavourite,
-          categoryId: null,
+          categoryId: selectedCategoryId,
         })
       );
     }
 
     router.back();
-  }, [id, existingNote, noteText, isFavourite, dispatch, router]);
+  }, [id, existingNote, noteText, isFavourite, selectedCategoryId, dispatch, router]);
 
   const handleToggleFavourite = useCallback(() => {
     if (!id) return;
@@ -202,6 +212,17 @@ export default function EditNoteScreen() {
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="interactive"
             >
+              <TouchableOpacity
+                style={styles.categoryPicker}
+                onPress={() => setIsCategoryModalVisible(true)}
+              >
+                <MaterialIcons name="folder" size={20} color="#666" />
+                <Text style={styles.categoryPickerText}>
+                  {selectedCategory ? selectedCategory.name : 'No category'}
+                </Text>
+                <MaterialIcons name="arrow-drop-down" size={24} color="#666" />
+              </TouchableOpacity>
+
               <TextInput
                 ref={inputRef}
                 style={styles.input}
@@ -241,6 +262,48 @@ export default function EditNoteScreen() {
                 </TouchableOpacity>
               </View>
             )}
+
+            <Modal
+              visible={isCategoryModalVisible}
+              transparent
+              animationType="fade"
+              onRequestClose={() => setIsCategoryModalVisible(false)}
+            >
+              <TouchableWithoutFeedback onPress={() => setIsCategoryModalVisible(false)}>
+                <View style={styles.modalOverlay}>
+                  <View style={styles.modalContent}>
+                    <Text style={styles.modalTitle}>Select Category</Text>
+                    <FlatList
+                      data={[{ id: 'none', name: 'No category' }, ...categories]}
+                      keyExtractor={(item) => item.id}
+                      renderItem={({ item }) => (
+                        <TouchableOpacity
+                          style={styles.categoryItem}
+                          onPress={() => {
+                            setSelectedCategoryId(item.id === 'none' ? null : item.id);
+                            setIsCategoryModalVisible(false);
+                            setIsEditing(true);
+                          }}
+                        >
+                          <Text
+                            style={[
+                              styles.categoryItemText,
+                              (item.id === selectedCategoryId || (item.id === 'none' && !selectedCategoryId)) &&
+                              styles.selectedCategoryItemText,
+                            ]}
+                          >
+                            {item.name}
+                          </Text>
+                          {(item.id === selectedCategoryId || (item.id === 'none' && !selectedCategoryId)) && (
+                            <MaterialIcons name="check" size={20} color="#007AFF" />
+                          )}
+                        </TouchableOpacity>
+                      )}
+                    />
+                  </View>
+                </View>
+              </TouchableWithoutFeedback>
+            </Modal>
           </View>
         </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
@@ -307,5 +370,62 @@ const styles = StyleSheet.create({
   },
   deleteText: {
     color: '#dc2626',
+  },
+  categoryPicker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  categoryPickerText: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 14,
+    color: '#374151',
+    fontWeight: '500',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    width: '100%',
+    maxHeight: '60%',
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  categoryItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#e5e7eb',
+  },
+  categoryItemText: {
+    fontSize: 16,
+    color: '#374151',
+  },
+  selectedCategoryItemText: {
+    color: '#007AFF',
+    fontWeight: '600',
   },
 });
