@@ -184,6 +184,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'All Notes',
+          headerShadowVisible: false,
           drawerLabel: 'Home',
           drawerIcon: ({ color, size }) => (
             <MaterialIcons name="home" size={size} color={color} />
