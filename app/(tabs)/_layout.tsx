@@ -91,8 +91,13 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   const categoriesWithCounts = useMemo(() => {
     return categories.map((category, index) => ({
       ...category,
-      count: notes.filter((n) => n.categoryId === category.id).length,
-      color: colorPalate[index % 5]
+      count: notes.filter((n) => {
+        if (category.id === '6') {
+          return !n.categoryId;
+        }
+        return n.categoryId === category.id;
+      }).length,
+      color: category.id === '6' ? '#000' : colorPalate[index % 5]
     }));
   }, [categories, notes]);
 

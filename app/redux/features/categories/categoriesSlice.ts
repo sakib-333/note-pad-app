@@ -12,6 +12,7 @@ const initialState: CategoriesState = {
         { id: '3', name: 'Study' },
         { id: '4', name: 'Reminders' },
         { id: '5', name: 'Ideas' },
+        { id: '6', name: 'No Category' },
     ],
 };
 
