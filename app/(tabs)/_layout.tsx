@@ -3,7 +3,9 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { DrawerContentScrollView, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Drawer } from 'expo-router/drawer';
+import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import AddNewCategoryModal from '../../components/add-new-category-modal';
@@ -18,7 +20,7 @@ export const colorPalate: Record<number, string> = {
   2: '#00f',
   3: '#0ff',
   4: '#f0f',
-}
+};
 
 function MenuButton() {
   const navigation = useNavigation();
@@ -78,6 +80,7 @@ function HeaderRightMenu() {
 }
 
 function CustomDrawerContent(props: DrawerContentComponentProps) {
+  const { t } = useTranslation();
   const [isModalVisible, setModalVisible] = useState(false);
   const dispatch = useDispatch();
 
@@ -104,7 +107,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <View>
         <SidebarNavItem
           icon="description"
-          label="All Notes"
+          label={t('all_notes')}
           count={totalNotes}
           onPress={() => props.navigation.navigate('index')}
           showBorder
@@ -112,7 +115,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 
         <SidebarNavItem
           icon="star"
-          label="Favourites"
+          label={t('favourites')}
           count={favoriteNotes}
           iconColor="#f1c40f"
           onPress={() => { }}
@@ -122,9 +125,9 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <View style={styles.divider} />
 
       <View style={styles.sectionContainer}>
-        <Text style={styles.sectionHeader}>CATEGORIES</Text>
+        <Text style={styles.sectionHeader}>{t('categories')}</Text>
         <TouchableOpacity onPress={() => props.navigation.navigate('edit-categories')}>
-          <Text style={styles.editButton}>EDIT</Text>
+          <Text style={styles.editButton}>{t('edit')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -144,7 +147,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <SidebarNavItem
         icon="shape-outline"
         iconColor="#000"
-        label="No Category"
+        label={t('no_category')}
         count={notes.filter((n) => !n.categoryId).length}
         onPress={() => { }}
         showBorder={true}
@@ -155,7 +158,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <SidebarNavItem
         icon="add"
         iconColor="#555"
-        label="New"
+        label={t('new_category')}
         onPress={() => setModalVisible(true)}
         hideCount
       />
@@ -163,10 +166,11 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
       <View style={styles.divider} />
       <SidebarNavItem
         icon="settings"
-        label="Settings"
+        label={t('settings')}
         onPress={() => props.navigation.navigate('settings')}
         style={{ paddingLeft: 0 }}
       />
+
 
       <AddNewCategoryModal
         visible={isModalVisible}
@@ -200,7 +204,7 @@ export default function TabLayout() {
       <Drawer.Screen
         name="index"
         options={{
-          title: 'All Notes',
+          title: t('all_notes'),
           headerShadowVisible: false,
           drawerLabel: 'Home',
           drawerIcon: ({ color, size }) => (

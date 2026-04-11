@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   FlatList,
@@ -28,6 +29,7 @@ import { useAppDispatch, useAppSelector } from '@/app/redux/hooks';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function EditNoteScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const dispatch = useAppDispatch();
@@ -130,13 +132,13 @@ export default function EditNoteScreen() {
   const handleDelete = useCallback(() => {
     if (!id) return;
 
-    Alert.alert('Delete note?', 'This note will be permanently deleted.', [
+    Alert.alert(t('delete_note_title'), t('delete_note_body'), [
       {
-        text: 'Cancel',
+        text: t('cancel'),
         style: 'cancel',
       },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: () => {
           dispatch(deleteNote(id));
@@ -150,7 +152,7 @@ export default function EditNoteScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: isEditing ? 'Edit note' : 'Note',
+      title: isEditing ? t('edit_note') : t('note'),
       headerRight: () => {
         if (!isEditing) return null;
 
@@ -228,7 +230,7 @@ export default function EditNoteScreen() {
               <TextInput
                 ref={inputRef}
                 style={styles.input}
-                placeholder="Write your note here..."
+                placeholder={t('write_note')}
                 placeholderTextColor="#888"
                 value={noteText}
                 onChangeText={handleTextChange}
@@ -250,7 +252,7 @@ export default function EditNoteScreen() {
                     size={22}
                     color={isFavourite ? '#FFD700' : '#000'}
                   />
-                  <Text style={styles.bottomButtonText}>{isFavourite ? 'Unfavourite' : 'Favourite'}</Text>
+                  <Text style={styles.bottomButtonText}>{isFavourite ? t('unfavourite') : t('favourite')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -259,7 +261,7 @@ export default function EditNoteScreen() {
                 >
                   <MaterialIcons name="delete" size={22} color="#dc2626" />
                   <Text style={[styles.bottomButtonText, styles.deleteText]}>
-                    Delete
+                    {t('delete')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -274,9 +276,9 @@ export default function EditNoteScreen() {
               <TouchableWithoutFeedback onPress={() => setIsCategoryModalVisible(false)}>
                 <View style={styles.modalOverlay}>
                   <View style={styles.modalContent}>
-                    <Text style={styles.modalTitle}>Select Category</Text>
+                    <Text style={styles.modalTitle}>{t('select_category')}</Text>
                     <FlatList
-                      data={[{ id: 'none', name: 'No category' }, ...categories]}
+                      data={[{ id: 'none', name: t('no_category') }, ...categories]}
                       keyExtractor={(item) => item.id}
                       renderItem={({ item }) => (
                         <TouchableOpacity

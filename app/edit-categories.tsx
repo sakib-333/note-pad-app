@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation, useRouter } from 'expo-router';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
 import {
     FlatList,
     SafeAreaView,
@@ -30,7 +30,7 @@ export default function EditCategoriesScreen() {
         setDeletedCategoryIds((prev) => [...prev, id]);
     };
 
-    const handleSave = () => {
+    const handleSave = useCallback(() => {
         // 1. Update categories in Redux
         dispatch(setCategories(categories));
 
@@ -40,7 +40,7 @@ export default function EditCategoriesScreen() {
         });
 
         router.back();
-    };
+    }, [dispatch, categories, deletedCategoryIds, router]);
 
     useLayoutEffect(() => {
         navigation.setOptions({

@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -10,6 +11,7 @@ import MaterialIcons from '@expo/vector-icons/build/MaterialIcons';
 import { RootState } from '../redux/store';
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { notes, viewMode } = useSelector((state: RootState) => state.notes);
   const [searchQuery, setSearchQuery] = useState('');
@@ -51,7 +53,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container} edges={['bottom', 'top']}>
       <TextInput
         style={styles.searchInput}
-        placeholder="Search notes..."
+        placeholder={t('search_notes')}
         placeholderTextColor="#999"
         value={searchQuery}
         onChangeText={setSearchQuery}
@@ -71,9 +73,9 @@ export default function HomeScreen() {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>No notes yet</Text>
+            <Text style={styles.emptyTitle}>{t('no_notes_yet')}</Text>
             <Text style={styles.emptySubtitle}>
-              Tap &quot;New note&quot; to create your first one.
+              {t('tap_new_note')}
             </Text>
           </View>
         }
