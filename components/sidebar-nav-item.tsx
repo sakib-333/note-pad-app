@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 
 interface SidebarNavItemProps {
     icon: keyof typeof MaterialIcons.glyphMap | keyof typeof MaterialCommunityIcons.glyphMap;
@@ -12,6 +12,7 @@ interface SidebarNavItemProps {
     showBorder?: boolean;
     hideCount?: boolean;
     iconType?: 'MaterialIcons' | 'MaterialCommunityIcons';
+    style?: ViewStyle;
 }
 
 const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
@@ -23,9 +24,10 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
     showBorder = false,
     hideCount = false,
     iconType = 'MaterialIcons',
+    style,
 }) => {
     return (
-        <TouchableOpacity onPress={onPress} style={styles.drawerInfoItem}>
+        <TouchableOpacity onPress={onPress} style={[styles.drawerInfoItem, style]}>
             <View style={styles.infoLeft}>
                 {iconType === 'MaterialIcons' ? (
                     <MaterialIcons name={icon as keyof typeof MaterialIcons.glyphMap} size={22} color={iconColor} />

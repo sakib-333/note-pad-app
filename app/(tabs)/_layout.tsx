@@ -160,6 +160,13 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
         hideCount
       />
 
+      <View style={styles.divider} />
+      <SidebarNavItem
+        icon="settings"
+        label="Settings"
+        onPress={() => props.navigation.navigate('settings')}
+        style={{ paddingLeft: 0 }}
+      />
 
       <AddNewCategoryModal
         visible={isModalVisible}
