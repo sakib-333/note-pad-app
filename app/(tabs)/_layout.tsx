@@ -4,16 +4,15 @@ import { DrawerContentScrollView, type DrawerContentComponentProps } from '@reac
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Drawer } from 'expo-router/drawer';
 import React, { useMemo, useState } from 'react';
-import { Dimensions, Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import AddNewCategoryModal from '../../components/add-new-category-modal';
 import SidebarNavItem from '../../components/sidebar-nav-item';
 import { addCategory } from '../redux/features/categories/categoriesSlice';
 import { toggleViewMode } from '../redux/features/notes/notesSlice';
 import { RootState } from '../redux/store';
-const { height } = Dimensions.get('window');
 
-const colorPalate: Record<number, string> = {
+export const colorPalate: Record<number, string> = {
   0: '#f00',
   1: '#0f0',
   2: '#00f',
@@ -124,7 +123,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 
       <View style={styles.sectionContainer}>
         <Text style={styles.sectionHeader}>CATEGORIES</Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => props.navigation.navigate('edit-categories')}>
           <Text style={styles.editButton}>EDIT</Text>
         </TouchableOpacity>
       </View>
@@ -143,12 +142,13 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 
       {/* No category notes */}
       <SidebarNavItem
-        icon="category"
+        icon="shape-outline"
         iconColor="#000"
         label="No Category"
         count={notes.filter((n) => !n.categoryId).length}
         onPress={() => { }}
         showBorder={true}
+        iconType="MaterialCommunityIcons"
       />
 
       {/* Create New Category */}

@@ -25,6 +25,7 @@ import {
   updateNote,
 } from '@/app/redux/features/notes/notesSlice';
 import { useAppDispatch, useAppSelector } from '@/app/redux/hooks';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function EditNoteScreen() {
   const router = useRouter();
@@ -216,7 +217,8 @@ export default function EditNoteScreen() {
                 style={styles.categoryPicker}
                 onPress={() => setIsCategoryModalVisible(true)}
               >
-                <MaterialIcons name="folder" size={20} color="#666" />
+                {/* <MaterialIcons name="category" size={20} color="#666" /> */}
+                <MaterialCommunityIcons name="shape-outline" size={20} color="#666" />
                 <Text style={styles.categoryPickerText}>
                   {selectedCategory ? selectedCategory.name : 'No category'}
                 </Text>

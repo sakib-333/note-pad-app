@@ -42,8 +42,13 @@ export const notesSlice = createSlice({
     toggleViewMode: (state) => {
       state.viewMode = state.viewMode === 'list' ? 'grid' : 'list';
     },
+    clearCategoryFromNotes: (state, action: PayloadAction<string>) => {
+      state.notes = state.notes.map((n) =>
+        n.categoryId === action.payload ? { ...n, categoryId: null } : n
+      );
+    },
   },
 });
 
-export const { addNote, updateNote, deleteNote, setNotes, toggleViewMode } = notesSlice.actions;
+export const { addNote, updateNote, deleteNote, setNotes, toggleViewMode, clearCategoryFromNotes } = notesSlice.actions;
 export default notesSlice.reducer;
