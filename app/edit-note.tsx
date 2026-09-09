@@ -24,8 +24,8 @@ import {
   addNote,
   deleteNote,
   updateNote,
-} from '@/app/redux/features/notes/notesSlice';
-import { useAppDispatch, useAppSelector } from '@/app/redux/hooks';
+} from '@/redux/features/notes/notesSlice';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function EditNoteScreen() {

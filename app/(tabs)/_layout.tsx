@@ -10,9 +10,9 @@ import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, Vi
 import { useDispatch, useSelector } from 'react-redux';
 import AddNewCategoryModal from '../../components/add-new-category-modal';
 import SidebarNavItem from '../../components/sidebar-nav-item';
-import { addCategory } from '../redux/features/categories/categoriesSlice';
-import { toggleViewMode } from '../redux/features/notes/notesSlice';
-import { RootState } from '../redux/store';
+import { addCategory } from '@/redux/features/categories/categoriesSlice';
+import { toggleViewMode } from '@/redux/features/notes/notesSlice';
+import { RootState } from '@/redux/store';
 
 export const colorPalate: Record<number, string> = {
   0: '#f00',

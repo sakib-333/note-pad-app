@@ -1,4 +1,4 @@
-import type { Category } from '@/app/types/note';
+import type { Category } from '@/types/note';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export interface CategoriesState {

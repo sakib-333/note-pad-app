@@ -1,5 +1,5 @@
-import categoriesReducer from '@/app/redux/features/categories/categoriesSlice';
-import notesReducer from '@/app/redux/features/notes/notesSlice';
+import categoriesReducer from '@/redux/features/categories/categoriesSlice';
+import notesReducer from '@/redux/features/notes/notesSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import {

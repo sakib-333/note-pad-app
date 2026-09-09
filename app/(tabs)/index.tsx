@@ -6,9 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
 
-import type { Note } from '@/app/types/note';
+import { RootState } from '@/redux/store';
+import type { Note } from '@/types/note';
 import MaterialIcons from '@expo/vector-icons/build/MaterialIcons';
-import { RootState } from '../redux/store';
 
 export default function HomeScreen() {
   const { t } = useTranslation();

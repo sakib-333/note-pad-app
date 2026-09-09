@@ -70,9 +70,10 @@ note-pad-app/
 │   │   └── index.tsx         # Home screen (notes list)
 │   ├── edit-note.tsx         # Create / edit a note
 │   ├── edit-categories.tsx   # Manage categories
-│   ├── settings.tsx          # App settings (language)
-│   ├── redux/                # Store, slices & hooks
-│   └── types/                # Shared TypeScript types
+│   └── settings.tsx          # App settings (language)
+├── i18n/                     # Translation setup & resources
+├── redux/                    # Store, slices & hooks
+├── types/                    # Shared TypeScript types
 ├── components/               # Reusable UI components
 ├── constants/                # Theme & design tokens
 ├── hooks/                    # Custom React hooks

@@ -11,10 +11,10 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { colorPalate } from './(tabs)/_layout';
-import { setCategories } from './redux/features/categories/categoriesSlice';
-import { clearCategoryFromNotes } from './redux/features/notes/notesSlice';
-import { RootState } from './redux/store';
-import type { Category } from './types/note';
+import { setCategories } from '@/redux/features/categories/categoriesSlice';
+import { clearCategoryFromNotes } from '@/redux/features/notes/notesSlice';
+import { RootState } from '@/redux/store';
+import type { Category } from '@/types/note';
 
 export default function EditCategoriesScreen() {
     const router = useRouter();

@@ -4,9 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import './i18n';
+import '@/i18n';
 
-import { persistor, store } from '@/app/redux/store';
+import { persistor, store } from '@/redux/store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { t } from 'i18next';
 
